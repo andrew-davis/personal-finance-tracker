@@ -19,6 +19,11 @@ import {
 import { maskAccessUrl } from "./client";
 import { amountToCents } from "./map";
 import { hoursSince } from "./relative";
+import {
+  readSharedCounter,
+  sharedCounterFile,
+  writeSharedCounter,
+} from "./shared-counter";
 import { staleBanks } from "./stale";
 import type { Connection, LinkedAccount, SfinAccount } from "./types";
 
@@ -131,15 +136,24 @@ export function setAuto(db: Db, auto: boolean): void {
   setSetting(db, KEYS.auto, auto);
 }
 
-export function getRequestState(db: Db): RequestState {
+function getDbRequestState(db: Db): RequestState {
   const v = getSetting<Partial<RequestState> | null>(db, KEYS.requests, null);
   if (!v || typeof v.day !== "string" || typeof v.count !== "number")
     return EMPTY_STATE;
   return { day: v.day, count: v.count };
 }
 
+/** Requests made today, from the shared counter when books share a connection. */
+export function getRequestState(db: Db): RequestState {
+  const file = sharedCounterFile();
+  if (file) return readSharedCounter(file) ?? getDbRequestState(db);
+  return getDbRequestState(db);
+}
+
 export function bumpRequests(db: Db, now: Date, n = 1): RequestState {
   const next = bump(getRequestState(db), now, n);
+  const file = sharedCounterFile();
+  if (file) writeSharedCounter(file, next);
   setSetting(db, KEYS.requests, next);
   return next;
 }

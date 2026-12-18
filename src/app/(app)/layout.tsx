@@ -1,5 +1,6 @@
 import { Sidebar } from "@/components/shell/Sidebar";
 import { Toaster } from "@/components/ui/sonner";
+import { bookSwitch, currentBook } from "@/lib/book";
 import { budgetGate } from "@/lib/budget/gate";
 import { todayIso } from "@/lib/dates";
 import { getDb } from "@/lib/db/client";
@@ -26,7 +27,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const reviewDue = reviewStatus(listWeekStarts(db), todayIso()).due;
   return (
     <div className="flex min-h-screen">
-      <Sidebar reviewCount={reviewCount} gate={gate} reviewDue={reviewDue} />
+      <Sidebar
+        reviewCount={reviewCount}
+        gate={gate}
+        reviewDue={reviewDue}
+        book={currentBook()}
+        bookSwitch={bookSwitch()}
+      />
       <main className="min-w-0 flex-1 overflow-y-auto">
         <div className="mx-auto max-w-[1200px] px-6 py-8">{children}</div>
       </main>
