@@ -44,3 +44,27 @@ hand (`npm run start -- -p 3001`).
 | `FINANCE_BUSINESS_DB` | where `book:business` and the launcher look for the business book |
 
 Settings → Backup downloads the book you are in. `npm run backup` backs up the personal book; for the business one, run it with `FINANCE_DB=data/business.db`.
+
+## Business categories
+
+The first time the business book opens, it switches to categories for a
+sole-proprietor service business (`src/lib/book/business-categories.ts`):
+
+- The personal default groups (Food, Home, Fun and so on) and the personal
+  leaves under Income are **archived**, so they stay out of pickers, and the
+  app's built-in personal rules are removed and not re-added. Rows those
+  rules had filed go back to uncategorized; rows you reviewed keep theirs.
+- Business groups are added: Income, Marketing & Sales, Contractors & Staff,
+  Software & Hosting, Office & Equipment, Professional & Admin, Travel &
+  Meals, Phone & Utilities, and Owner & Balance Sheet (owner contributions
+  and draws, sales tax, loans, equipment purchases and estimated taxes,
+  which are not profit or loss).
+- Each profit-and-loss leaf carries its **Schedule C line** (`taxLineFor`),
+  which the business reports use.
+- Starting rules for common web-studio vendors (Stripe and PayPal payouts,
+  Adobe, Figma, GitHub, hosting and domain companies, Upwork and so on) are
+  added as ordinary rules you can edit or delete.
+
+A transfer between a personal and a business account shows up as a transfer
+in the business book. If it was really an owner contribution or draw, change
+its category to the matching Owner & Balance Sheet leaf.

@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { currentBook } from "@/lib/book";
 import {
   deletedSeedKeys,
   ensureDefaultCategories,
@@ -279,6 +280,9 @@ function resolveBuiltinTargets(db: Db): Map<string, number> {
 
 export function ensureBuiltinRules(db: Db): void {
   ensureDefaultCategories(db);
+  // The built-in rules file things under personal categories; a business
+  // book has its own starting rules (see src/lib/book/business-categories.ts).
+  if (currentBook() === "business") return;
   const targets = resolveBuiltinTargets(db);
   for (const r of BUILTIN_RULES) {
     const categoryId = targets.get(r.category);
