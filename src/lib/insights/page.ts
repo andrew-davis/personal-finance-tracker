@@ -14,7 +14,9 @@ import {
   waterfallSteps,
 } from "./cashflow";
 import type { Line } from "./lines";
+
 import { type MerchantStat, topMerchants } from "./merchants";
+import { categoryStack, type StackData } from "./stack";
 
 export type AvgMonths = 3 | 6 | 12;
 
@@ -31,6 +33,8 @@ export type InsightsPage = {
   breakdown: CategoryRow[];
   waterfall: WaterfallStep[];
   history: MonthRow[];
+  /** Twelve months of spending by top category, ending at `month`. */
+  stack: StackData;
   topByDollars: MerchantStat[];
   topByCount: MerchantStat[];
 };
@@ -86,6 +90,10 @@ export function buildInsightsPage(
     breakdown: categoryBreakdown(lines, month, avgWindow),
     waterfall: waterfallSteps(t),
     history: cashFlowHistory(lines, historyMonths),
+    stack: categoryStack(
+      lines,
+      Array.from({ length: 12 }, (_, i) => shiftMonth(month, i - 11)),
+    ),
     topByDollars: topMerchants(lines, month, "dollars"),
     topByCount: topMerchants(lines, month, "count"),
   };
