@@ -2,6 +2,8 @@ import { getInsights } from "@/actions/insights";
 import { AmountText } from "@/components/finance/AmountText";
 import { AvgWindowPicker } from "@/components/finance/AvgWindowPicker";
 import { CashFlowWaterfall } from "@/components/finance/charts/CashFlowWaterfall";
+import { CategoryStackChart } from "@/components/finance/charts/CategoryStackChart";
+import { MoneyFlowChart } from "@/components/finance/charts/MoneyFlowChart";
 import { DeltaCaption } from "@/components/finance/DeltaCaption";
 import { InsightsCategoryPanel } from "@/components/finance/InsightsCategoryPanel";
 import { MonthPicker } from "@/components/finance/MonthPicker";
@@ -85,6 +87,10 @@ export default async function InsightsPage({
             partial={p.partialComparison}
             higherIsBetter={true}
           />
+        </Card>
+        <Card className="col-span-12">
+          <h2 className="mb-2 text-headline font-semibold">Money flow</h2>
+          <MoneyFlowChart key={p.month} flow={p.flow} />
         </Card>
         <InsightsCategoryPanel
           rows={p.breakdown}
@@ -194,6 +200,12 @@ export default async function InsightsPage({
             </table>
           </Card>
         </InsightsCategoryPanel>
+        <Card className="col-span-12">
+          <h2 className="mb-2 text-headline font-semibold">
+            Spending by category, last 12 months
+          </h2>
+          <CategoryStackChart data={p.stack} />
+        </Card>
         <div className="col-span-12">
           <TopMerchants
             byDollars={p.topByDollars}
