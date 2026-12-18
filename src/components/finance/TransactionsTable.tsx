@@ -4,7 +4,7 @@ import { ArrowLeftRight, ChevronDown, ChevronRight, Copy } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { clearSplitsAction } from "@/actions/review";
+import { clearSplitsAction, toggleTransfer } from "@/actions/review";
 import {
   applyCategoryToMerchantAction,
   countMerchantMatchesAction,
@@ -23,6 +23,8 @@ type Cat = {
   color: string;
   parentName: string | null;
 };
+/** Not a category id: picking it marks the row as a transfer instead. */
+const TRANSFER_OPTION = "transfer";
 const ROW = 56;
 const SPLIT_LINE = 28;
 const SPLIT_PAD = 16;
@@ -123,6 +125,27 @@ export function TransactionsTable({
             count: total,
             allSame: sameCategory === total,
           });
+      } catch (e) {
+        toast.error(errorMessage(e));
+      } finally {
+        setEditing(null);
+      }
+    });
+
+  /**
+   * A transfer is a flag on the transaction, not a category, and a book that
+   * archives the default categories (Business) has no "Transfer" to pick.
+   */
+  const markTransfer = (r: TxnRow) =>
+    start(async () => {
+      try {
+        const res = await toggleTransfer(r.id);
+        if (!res.ok) {
+          toast.error(res.error);
+          return;
+        }
+        setPrompt(null);
+        router.refresh();
       } catch (e) {
         toast.error(errorMessage(e));
       } finally {
@@ -285,13 +308,20 @@ export function TransactionsTable({
                         defaultValue={r.categoryId ?? ""}
                         onBlur={() => setEditing(null)}
                         onChange={(e) =>
-                          changeCategory(
-                            r,
-                            e.target.value ? Number(e.target.value) : null,
-                          )
+                          e.target.value === TRANSFER_OPTION
+                            ? markTransfer(r)
+                            : changeCategory(
+                                r,
+                                e.target.value ? Number(e.target.value) : null,
+                              )
                         }
                       >
                         <option value="">Uncategorized</option>
+                        {!r.isTransfer && (
+                          <option value={TRANSFER_OPTION}>
+                            Transfer (between my accounts)
+                          </option>
+                        )}
                         {categories.map((c) => (
                           <option key={c.id} value={c.id}>
                             {c.parentName ? `${c.parentName} › ` : ""}
