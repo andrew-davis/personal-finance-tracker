@@ -1,6 +1,7 @@
 import { Sidebar } from "@/components/shell/Sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { bookSwitch, currentBook } from "@/lib/book";
+import { ensureBusinessCategories } from "@/lib/book/business-categories";
 import { budgetGate } from "@/lib/budget/gate";
 import { todayIso } from "@/lib/dates";
 import { getDb } from "@/lib/db/client";
@@ -22,6 +23,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   ensurePhase3(db);
   ensurePhase7(db);
   ensurePhase9(db);
+  if (currentBook() === "business") ensureBusinessCategories(db);
   const reviewCount = queueCount(db);
   const gate = budgetGate(db, todayIso());
   const reviewDue = reviewStatus(listWeekStarts(db), todayIso()).due;
