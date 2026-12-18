@@ -513,6 +513,9 @@ export function ReviewScreen({
         <CategoryPicker
           categories={categories}
           onPick={(c) => pick({ categoryId: c.id, name: c.name })}
+          onTransfer={() =>
+            run(() => toggleTransfer(current.id), true, current)
+          }
           onClose={() => setOverlay("none")}
         />
       )}
