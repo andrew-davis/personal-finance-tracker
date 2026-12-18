@@ -6,6 +6,8 @@ const TABS = [
   { href: "/reports/monthly", label: "By month" },
   { href: "/reports/cash-flow", label: "Cash flow" },
   { href: "/reports/balance", label: "Balances" },
+  { href: "/reports/tax", label: "Taxes" },
+  { href: "/reports/parties", label: "Customers & vendors" },
 ] as const;
 
 /** Tabs across the report pages, plus the page's own controls on the right. */

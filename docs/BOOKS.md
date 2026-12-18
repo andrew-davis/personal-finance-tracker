@@ -94,3 +94,13 @@ The business book has a **Reports** page in the sidebar (`/reports`):
 Reports are cash basis: income counts when money reaches the bank, not when
 an invoice is sent, so they can differ from an accrual report in Wave by
 unpaid invoices.
+
+- **Taxes**: Schedule C totals by line for a year (meals at 50%), with a CSV
+  download, a set-aside estimate at a rate you pick (15 to 35%), a rough
+  self-employment tax figure, the four quarterly due dates, and contractors
+  paid in the year. A contractor paid $2,000 or more (from 2026; $600 before)
+  other than by card is flagged as possibly needing a 1099-NEC. Card payments
+  are noted separately because the card company reports those. These are
+  planning aids for your tax preparer, not tax advice.
+- **Customers & vendors**: income by customer and spending by vendor for a
+  period, largest first.
