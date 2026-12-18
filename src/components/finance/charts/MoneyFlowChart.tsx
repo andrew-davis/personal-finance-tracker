@@ -268,8 +268,9 @@ export function MoneyFlowChart({
               const color = (
                 t?.kind === "group" || t?.kind === "leftover" ? t : s
               )?.color;
-              const y1 = p.sourceY + p.linkWidth / 2;
-              const y2 = p.targetY + p.linkWidth / 2;
+              // Recharts already hands us the band's center line.
+              const y1 = p.sourceY;
+              const y2 = p.targetY;
               return (
                 <path
                   d={`M${p.sourceX},${y1}C${p.sourceControlX},${y1} ${p.targetControlX},${y2} ${p.targetX},${y2}`}
