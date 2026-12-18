@@ -1,3 +1,4 @@
+import { MonthlyBarsChart } from "@/components/finance/charts/MonthlyBarsChart";
 import { PillLinks, ReportsNav } from "@/components/finance/reports/ReportsNav";
 import { Card } from "@/components/ui/card";
 import { todayIso } from "@/lib/dates";
@@ -106,6 +107,12 @@ export default async function MonthlyReportPage({
   const asked = Number(raw);
   const year = years.includes(asked) ? asked : thisYear;
   const m = loadMonthlyPnl(db, year);
+  const chart = m.months.map((month, i) => ({
+    month,
+    a: m.incomeByMonth[i],
+    b: m.expensesByMonth[i],
+    net: m.netByMonth[i],
+  }));
   return (
     <>
       <ReportsNav active="/reports/monthly">
@@ -118,6 +125,17 @@ export default async function MonthlyReportPage({
           }))}
         />
       </ReportsNav>
+      <Card className="mb-6">
+        <h2 className="mb-3 text-headline font-semibold">
+          Income and expenses, {year}
+        </h2>
+        <MonthlyBarsChart
+          data={chart}
+          aLabel="Income"
+          bLabel="Expenses"
+          showNet
+        />
+      </Card>
       <Card className="overflow-x-auto">
         <table className="w-full text-caption">
           <thead>

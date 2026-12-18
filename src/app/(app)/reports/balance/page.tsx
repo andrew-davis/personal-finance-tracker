@@ -1,3 +1,4 @@
+import { BalanceLineChart } from "@/components/finance/charts/BalanceLineChart";
 import { PillLinks, ReportsNav } from "@/components/finance/reports/ReportsNav";
 import { ReportTable } from "@/components/finance/reports/ReportTable";
 import { Card } from "@/components/ui/card";
@@ -7,6 +8,7 @@ import { formatCents } from "@/lib/money";
 import { balanceSummary } from "@/lib/reports/cash";
 import { profitToDate } from "@/lib/reports/load";
 import { shiftDate } from "@/lib/reports/periods";
+import { balanceSeries, chartMonths } from "@/lib/reports/series";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +46,7 @@ export default async function BalancePage({
   const date = raw && isIsoDate(raw) && raw <= today ? raw : today;
   const db = getDb();
   const b = balanceSummary(db, date, profitToDate(db, date));
+  const series = balanceSeries(db, chartMonths("12m", today), today);
   const estimated = [...b.assets, ...b.liabilities].some((a) => !a.anchored);
   const pills = presets(today).filter(
     (p, i, all) => all.findIndex((q) => q.date === p.date) === i,
@@ -64,6 +67,12 @@ export default async function BalancePage({
         As of {fmtDate(date)}. A simple balance sheet: what the business has,
         what it owes, and what's left for you.
       </p>
+      <Card className="mb-6">
+        <h2 className="mb-3 text-headline font-semibold">
+          Cash and card balances, last 12 months
+        </h2>
+        <BalanceLineChart data={series} />
+      </Card>
       <div className="mb-6 grid grid-cols-3 gap-6">
         {[
           ["Assets", b.assetsCents],

@@ -10,12 +10,15 @@ import { getReviewStatusAction } from "@/actions/weekly";
 import { AmountText } from "@/components/finance/AmountText";
 import { AlertList } from "@/components/finance/alerts/AlertList";
 import { SafeToSpendCard } from "@/components/finance/budget/SafeToSpendCard";
+import { MonthlyBarsChart } from "@/components/finance/charts/MonthlyBarsChart";
 import { DeltaCaption } from "@/components/finance/DeltaCaption";
 import { WeeklyReviewCard } from "@/components/finance/ritual/WeeklyReviewCard";
 import { SyncButton } from "@/components/finance/simplefin/SyncButton";
 import { SyncNudge } from "@/components/finance/simplefin/SyncNudge";
 import { Card } from "@/components/ui/card";
+import { todayIso } from "@/lib/dates";
 import { getDb } from "@/lib/db/client";
+import { chartMonths, incomeExpenseSeries } from "@/lib/reports/series";
 import { queueCount } from "@/lib/review/queue";
 import { syncCaption } from "@/lib/simplefin/stale";
 import { groupTransactionsHref } from "@/lib/transactions/links";
@@ -163,6 +166,22 @@ export default async function HomePage() {
           <Link href="/bills" className="mt-1 block text-caption text-accent">
             Open bills
           </Link>
+        </Card>
+        <Card className="col-span-12">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-headline font-semibold">
+              Income and spending, last 12 months
+            </h2>
+            <Link href="/insights" className="text-caption text-accent">
+              Open insights
+            </Link>
+          </div>
+          <MonthlyBarsChart
+            data={incomeExpenseSeries(getDb(), chartMonths("12m", todayIso()))}
+            aLabel="Income"
+            bLabel="Spending"
+            showNet
+          />
         </Card>
         {anomalies.length > 0 && (
           <Card className="col-span-12">

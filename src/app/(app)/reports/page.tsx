@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { MonthlyBarsChart } from "@/components/finance/charts/MonthlyBarsChart";
+import { ChartRangePills } from "@/components/finance/reports/ChartRangePills";
 import { PillLinks, ReportsNav } from "@/components/finance/reports/ReportsNav";
 import { Card } from "@/components/ui/card";
 import { todayIso } from "@/lib/dates";
@@ -12,6 +14,12 @@ import {
   resolvePeriod,
 } from "@/lib/reports/periods";
 import type { PnlGroup, PnlSection } from "@/lib/reports/pnl";
+import {
+  cashFlowSeries,
+  chartMonths,
+  incomeExpenseSeries,
+  isChartRange,
+} from "@/lib/reports/series";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -143,12 +151,16 @@ function SectionTable({
 export default async function ReportsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ period?: string }>;
+  searchParams: Promise<{ period?: string; range?: string }>;
 }) {
-  const { period: raw } = await searchParams;
+  const { period: raw, range: rawRange } = await searchParams;
   const key = isPeriodKey(raw) ? raw : "ytd";
   const period = resolvePeriod(key, todayIso());
   const p = loadPnl(getDb(), period);
+  const range = isChartRange(rawRange) ? rawRange : "12m";
+  const months = chartMonths(range, todayIso());
+  const cashSeries = cashFlowSeries(getDb(), months);
+  const pnlSeries = incomeExpenseSeries(getDb(), months);
   const margin =
     p.income.cents > 0 ? Math.round((p.netCents / p.income.cents) * 100) : null;
   return (
@@ -157,12 +169,61 @@ export default async function ReportsPage({
         <PillLinks
           label="Period"
           items={PERIOD_KEYS.map((k) => ({
-            href: `/reports?period=${k}`,
+            href: `/reports?period=${k}&range=${range}`,
             label: PERIOD_LABEL[k],
             active: k === key,
           }))}
         />
       </ReportsNav>
+      <div className="mb-6 grid grid-cols-2 gap-6">
+        <Card>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-headline font-semibold">Cash flow</h2>
+              <p className="text-caption text-ink-2">Cash basis (paid)</p>
+            </div>
+            <Link
+              href="/reports/cash-flow"
+              className="text-caption font-medium text-accent"
+            >
+              View report
+            </Link>
+          </div>
+          <MonthlyBarsChart
+            data={cashSeries}
+            aLabel="Inflow"
+            bLabel="Outflow"
+            mirror
+            showNet
+          />
+        </Card>
+        <Card>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-headline font-semibold">Profit and loss</h2>
+              <p className="text-caption text-ink-2">Cash basis</p>
+            </div>
+            <Link
+              href="/reports/monthly"
+              className="text-caption font-medium text-accent"
+            >
+              View report
+            </Link>
+          </div>
+          <MonthlyBarsChart
+            data={pnlSeries}
+            aLabel="Income"
+            bLabel="Expenses"
+          />
+        </Card>
+        <div className="col-span-2 -mt-3 flex justify-end">
+          <ChartRangePills
+            path="/reports"
+            active={range}
+            keep={{ period: key }}
+          />
+        </div>
+      </div>
       <p className="mb-4 text-caption text-ink-2">
         {fmtDate(period.from)} to {fmtDate(period.to)}, compared with{" "}
         {fmtDate(period.prior.from)} to {fmtDate(period.prior.to)}. Cash basis:
