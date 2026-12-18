@@ -1,3 +1,4 @@
+import { MonthlyBarsChart } from "@/components/finance/charts/MonthlyBarsChart";
 import { PillLinks, ReportsNav } from "@/components/finance/reports/ReportsNav";
 import { ReportTable } from "@/components/finance/reports/ReportTable";
 import { Card } from "@/components/ui/card";
@@ -11,6 +12,7 @@ import {
   PERIOD_LABEL,
   resolvePeriod,
 } from "@/lib/reports/periods";
+import { cashFlowSeries, chartMonths } from "@/lib/reports/series";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +32,7 @@ export default async function CashFlowPage({
   const key = isPeriodKey(raw) ? raw : "ytd";
   const period = resolvePeriod(key, todayIso());
   const cf = cashFlow(getDb(), period);
+  const series = cashFlowSeries(getDb(), chartMonths("12m", todayIso()));
   const net =
     cf.sections.operating.cents +
     cf.sections.investing.cents +
@@ -52,6 +55,16 @@ export default async function CashFlowPage({
         Cash in checking and savings from {fmtDate(period.from)} to{" "}
         {fmtDate(period.to)}. Card purchases count when the card is paid.
       </p>
+      <Card className="mb-6">
+        <h2 className="mb-3 text-headline font-semibold">Last 12 months</h2>
+        <MonthlyBarsChart
+          data={series}
+          aLabel="Inflow"
+          bLabel="Outflow"
+          mirror
+          showNet
+        />
+      </Card>
       <div className="mb-6 grid grid-cols-4 gap-6">
         {[
           ["Starting cash", cf.startCents],
