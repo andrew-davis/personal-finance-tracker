@@ -1,0 +1,120 @@
+# Andrew's changes
+
+This is the guide to what is different in this copy (the
+`andrew-davis/personal-finance-tracker` fork) compared with the upstream
+project. Upstream docs still describe the base app; this file covers setup on
+the Windows machine that runs it, the two books, the import commands, and the
+features added here. It uses no real figures or account numbers.
+
+## Setup on Windows
+
+1. Install Node 24 and the **Visual Studio C++ build tools**. `npm install`
+   compiles `better-sqlite3`, which needs them.
+2. Clone the repo to a local disk. The live copy is
+   `D:\Users\andrewd\Finance App\personal-finance-tracker`.
+3. Run `npm install`, then `npm run app`.
+
+**Keep the live database off Google Drive.** `data/finance.db` and
+`data/business.db` are SQLite files, and a sync client that copies them while
+the app writes can corrupt them. Keep the whole clone on the local disk. Make
+copies of backups elsewhere if you want them in Drive. `data/` is gitignored,
+so a pull never touches your data.
+
+## Two books
+
+A second, fully separate **business book** runs next to the personal one:
+
+| | Personal | Business |
+|---|---|---|
+| Address | `http://localhost:3000` | `http://localhost:3001` |
+| Database | `data/finance.db` | `data/business.db` |
+| Command | `npm run app` starts both | `npm run book:business` creates it once |
+
+- First time: stop the app, run `npm run book:business` (it copies the
+  SimpleFIN connection into `data/business.db`; safe to repeat), then
+  `npm run app`. Use the **Personal / Business** toggle at the top of the
+  sidebar to move between them.
+- Map each bank account in one book only. Map business accounts in the
+  business book and leave them unmapped in Personal.
+- Both books use the same SimpleFIN connection and share one request counter
+  (`data/simplefin-requests.json`) so together they stay under the daily cap.
+- Settings → Backup downloads the book you are in. `npm run backup` backs up
+  the personal book; for the business one run it with
+  `FINANCE_DB=data/business.db`.
+
+Details, environment variables and the business category list are in
+[BOOKS.md](BOOKS.md).
+
+## Business categories and Reports
+
+The business book switches to Schedule C style categories (marketing,
+contractors, software and hosting, and so on) and gets a **Reports** page:
+Profit & Loss with prior period, by month, cash flow, balances, taxes
+(Schedule C lines, CSV, set-aside estimate, 1099 contractor list) and
+customers & vendors. Reports are cash basis, so they can differ from Wave by
+unpaid invoices. Wave stays the official books and invoicing tool; this is a
+reporting layer. See [BOOKS.md](BOOKS.md) for what each report shows.
+
+## Import commands
+
+| Command | What it does |
+|---|---|
+| `npm run book:business` | Creates the business book |
+| `npm run import:wave -- "<Wave Account Transactions CSV>"` | Loads Wave history into the business book |
+| `npm run import:wave -- "<file>" --dry-run` | Shows what it would do and changes nothing |
+| `npm run backup` | Snapshots the personal book into `data/backups/` |
+
+Before importing, stop the app. `import:wave` copies the book to
+`<db>.before-wave-import` first, refuses to import the same file twice, and
+matches accounts by the last four digits (or `--account "Name=<id>"`). Run the
+`--dry-run` first. Statement imports in the app also make an automatic backup
+in `data/backups/` (last 20 kept) and can be undone from the toast.
+
+## Charts
+
+- Reports (`/reports`, monthly, cash flow, balances): cash flow and profit and
+  loss bars, and month-end balance lines, with range pills (last 12 months,
+  this year, last year).
+- Home (personal): income and spending for the last 12 months.
+- Insights, both books: a **Money flow** Sankey (income into spending groups,
+  click to zoom into categories and list transactions) and **Spending by
+  category** stacked bars for 12 months.
+
+## Transfers
+
+A transfer is a flag on a transaction, not a category, and the business book
+archives the default categories, so "Transfer" is not in its category lists.
+
+- Review: the category picker offers "Transfer between my accounts" (same as
+  the T key and the "Mark as transfer" button).
+- Transactions page: the category dropdown has "Transfer (between my
+  accounts)" for rows that are not already transfers.
+- In the business book, old uncategorized card payments (autopay, payment
+  thank you and similar), more than 7 days old, are marked as transfers
+  automatically on page load. Newer ones wait so the normal pairing can match
+  both sides.
+- A transfer that was really an owner contribution or draw should be changed
+  to the matching Owner & Balance Sheet category.
+
+## Updating after a pull
+
+1. Stop the app: close its window and press Ctrl-C in the terminal running it.
+   If a server is still up, `npm run app` only reopens a window.
+2. `git pull`, then `npm install` if `package.json` changed.
+3. `npm run build`, **with the app stopped**. Building while the app runs
+   replaces the files the running server is using. `npm run app` also rebuilds
+   when source is newer than the last build, but building explicitly shows
+   errors sooner.
+4. `npm run app`. Database migrations apply on start.
+
+## Restoring from a backup
+
+There is no restore button. Stop the app, then replace the book's database
+file with the backup copy:
+
+- Personal: `data/finance.db`
+- Business: `data/business.db`
+
+Backups live in `data/backups/` (personal) or are the file downloaded from
+Settings → Backup. For a bad Wave import, copy `<db>.before-wave-import` over
+the database. Start the app afterwards.

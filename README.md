@@ -90,7 +90,9 @@ something that authenticates, such as the Cloudflare Access setup in
 
 Contributions are welcome — start with [CONTRIBUTING.md](CONTRIBUTING.md).
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) maps the code, and
-`docs/PLAN.md` is the product and design plan the app was built from. Please
+`docs/PLAN.md` is the product and design plan the app was built from.
+[`docs/ANDREWS-CHANGES.md`](docs/ANDREWS-CHANGES.md) covers what is different in
+the `andrew-davis` fork (two books, Wave import, charts, setup on Windows). Please
 never post real bank data in issues or pull requests; security problems go
 through [SECURITY.md](SECURITY.md).
 
