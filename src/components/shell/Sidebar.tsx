@@ -4,6 +4,7 @@ import {
   CalendarClock,
   CircleDollarSign,
   CreditCard,
+  FileText,
   House,
   Landmark,
   LineChart,
@@ -34,6 +35,7 @@ const items = [
   { href: "/weekly", label: "Weekly review", icon: CalendarCheck },
   { href: "/review", label: "Review", icon: ListChecks },
   { href: "/insights", label: "Insights", icon: PieChart },
+  { href: "/reports", label: "Reports", icon: FileText, businessOnly: true },
   { href: "/bills", label: "Bills", icon: CalendarClock },
   { href: "/budget", label: "Budget", icon: Wallet, gated: true },
   { href: "/goals", label: "Goals", icon: Target, gated: true },
@@ -63,7 +65,7 @@ export function Sidebar({
   const shown =
     book === "business"
       ? items.filter(({ href }) => !isPersonalOnly(href))
-      : items;
+      : items.filter((i) => !("businessOnly" in i));
   return (
     <aside className="flex h-screen w-60 shrink-0 flex-col gap-1 border-r border-line bg-canvas px-3 py-6">
       <div className="mb-6 flex items-center gap-2 px-3 text-headline font-semibold">

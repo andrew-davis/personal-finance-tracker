@@ -68,3 +68,19 @@ sole-proprietor service business (`src/lib/book/business-categories.ts`):
 A transfer between a personal and a business account shows up as a transfer
 in the business book. If it was really an owner contribution or draw, change
 its category to the matching Owner & Balance Sheet leaf.
+
+## Reports
+
+The business book has a **Reports** page in the sidebar (`/reports`):
+
+- **Profit & Loss** for this or last month, this or last quarter, year to
+  date, or last year, next to the same span one period earlier. Each line
+  shows its Schedule C line. Owner money, loans, sales tax, equipment and
+  estimated taxes are listed under "Not in profit and loss". Uncategorized
+  transactions stay in the totals under their own heading, with a link to
+  Review.
+- **By month**: the year's P&L with one column per month.
+
+Reports are cash basis: income counts when money reaches the bank, not when
+an invoice is sent, so they can differ from an accrual report in Wave by
+unpaid invoices.
