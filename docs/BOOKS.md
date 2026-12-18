@@ -104,3 +104,37 @@ unpaid invoices.
   planning aids for your tax preparer, not tax advice.
 - **Customers & vendors**: income by customer and spending by vendor for a
   period, largest first.
+
+## Importing Wave history
+
+`npm run import:wave -- "<path to Wave's Account Transactions CSV>"` loads a
+Wave ledger into the business book, with Wave's own categories.
+
+1. Export **Accounting → Reports → Account Transactions** from Wave, with the
+   date range set to everything (start in 2020 or earlier), as CSV.
+2. Stop the app, then run the command. Add `--dry-run` first to see what it
+   would do without changing anything.
+3. Start the app and open Reports.
+
+How it works: Wave lists each bank or card row twice, once under the bank
+account and once under the Wave account it was filed in (Computer – Software,
+Sales and so on). The importer joins the two, so each bank row gets its
+category exactly. Only the bank rows are imported. Wave's invoices,
+receivables and sales tax entries are bookkeeping, not money that moved.
+
+- Accounts are matched by the last four digits in Wave's section titles
+  (for example `Studio Checking (1111)`). If your account names don't include
+  them, pass `--account "Studio Checking (1111)=<id>"`; the command lists your
+  account ids when a match fails.
+- Rows already in the book (matched by amount and date within three days,
+  for example from SimpleFIN) are left alone, and only get Wave's category if
+  they had none.
+- Wave payouts go to *Retainers & recurring*. They are net of Wave's card
+  fees, so cash-basis income and payment processing fees are each a little
+  lower than in Wave; net profit is the same.
+- Card payments are paired with the checking side as transfers. Owner
+  investment and drawings keep their owner categories.
+- Rows with no Wave category are left for Review. Running the same file twice
+  is refused, and the book is copied to `<db>.before-wave-import` first.
+- Balance snapshots from Wave's running balance are added for days where the
+  bank hasn't reported one.

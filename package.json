@@ -15,7 +15,8 @@
     "seed": "tsx scripts/seed.ts",
     "backup": "tsx scripts/backup.ts",
     "app": "node scripts/app.mjs",
-    "book:business": "tsx scripts/business-book.ts"
+    "book:business": "tsx scripts/business-book.ts",
+    "import:wave": "tsx scripts/import-wave.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
