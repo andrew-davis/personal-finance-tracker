@@ -19,8 +19,15 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  BOOK_LABEL,
+  type Book,
+  type BookSwitch,
+  isPersonalOnly,
+} from "@/lib/book";
 import type { Gate } from "@/lib/budget/types";
 import { cn } from "@/lib/utils";
+import { BookSwitcher } from "./BookSwitcher";
 
 const items = [
   { href: "/home", label: "Home", icon: House },
@@ -43,19 +50,33 @@ export function Sidebar({
   reviewCount,
   gate,
   reviewDue,
+  book = "personal",
+  bookSwitch = null,
 }: {
   reviewCount: number;
   gate: Gate;
   reviewDue: boolean;
+  book?: Book;
+  bookSwitch?: BookSwitch | null;
 }) {
   const path = usePathname();
+  const shown =
+    book === "business"
+      ? items.filter(({ href }) => !isPersonalOnly(href))
+      : items;
   return (
     <aside className="flex h-screen w-60 shrink-0 flex-col gap-1 border-r border-line bg-canvas px-3 py-6">
       <div className="mb-6 flex items-center gap-2 px-3 text-headline font-semibold">
         <CircleDollarSign className="size-6 text-accent" />
         Finance
+        {book === "business" && !bookSwitch && (
+          <span className="ml-auto rounded-pill bg-subtle px-2 py-0.5 text-micro font-medium text-ink-2">
+            {BOOK_LABEL[book]}
+          </span>
+        )}
       </div>
-      {items.map(({ href, label, icon: Icon, gated }) => {
+      {bookSwitch && <BookSwitcher sw={bookSwitch} />}
+      {shown.map(({ href, label, icon: Icon, gated }) => {
         const active = path.startsWith(href);
         if (gated && !gate.open) {
           return (

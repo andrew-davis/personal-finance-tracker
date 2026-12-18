@@ -5,6 +5,46 @@ import path from "node:path";
 
 const PORT = 3000;
 const URL = `http://localhost:${PORT}`;
+
+// A second book (see docs/BOOKS.md) runs as its own server on the next port,
+// with its own database. It starts only once `npm run book:business` has
+// created data/business.db, so a single-book install behaves as before.
+const BUSINESS_PORT = 3001;
+const BUSINESS_DB =
+  process.env.FINANCE_BUSINESS_DB ?? path.join("data", "business.db");
+const hasBusiness = fs.existsSync(BUSINESS_DB);
+const books = [
+  {
+    name: "Personal",
+    port: PORT,
+    env: hasBusiness
+      ? {
+          FINANCE_BOOK: "personal",
+          FINANCE_OTHER_BOOK_PORT: String(BUSINESS_PORT),
+        }
+      : {},
+  },
+];
+if (hasBusiness)
+  books.push({
+    name: "Business",
+    port: BUSINESS_PORT,
+    env: {
+      FINANCE_BOOK: "business",
+      FINANCE_DB: BUSINESS_DB,
+      FINANCE_OTHER_BOOK_PORT: String(PORT),
+    },
+  });
+// Both books sync through one SimpleFIN connection, so they share its daily
+// request count.
+const shared = hasBusiness
+  ? {
+      FINANCE_SIMPLEFIN_COUNTER:
+        process.env.FINANCE_SIMPLEFIN_COUNTER ??
+        path.join("data", "simplefin-requests.json"),
+    }
+  : {};
+
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 
 function run(args) {
@@ -18,10 +58,12 @@ function run(args) {
     );
   });
 }
-const ping = () =>
+const ping = (port = PORT) =>
   new Promise((res) =>
     http
-      .get(URL, (r) => res(r.statusCode === 200 || r.statusCode === 307))
+      .get(`http://localhost:${port}`, (r) =>
+        res(r.statusCode === 200 || r.statusCode === 307),
+      )
       .on("error", () => res(false)),
   );
 
@@ -89,38 +131,49 @@ function needsBuild() {
 
 // Closing the app window does not stop the server, so a second `npm run app`
 // (from another terminal, or after closing the window) just reopens the window.
-if (await ping()) {
+const down = [];
+for (const b of books) if (!(await ping(b.port))) down.push(b);
+if (down.length === 0) {
   console.log(`Finance is already running at ${URL}. Opening a window.`);
   openBrowser();
   process.exit(0);
 }
 
 if (needsBuild()) await run(["run", "build"]);
-const server = spawn(npm, ["run", "start", "--", "-p", String(PORT)], {
-  stdio: "inherit",
-  shell: process.platform === "win32",
-});
+const servers = down.map((b) =>
+  spawn(npm, ["run", "start", "--", "-p", String(b.port)], {
+    stdio: "inherit",
+    shell: process.platform === "win32",
+    env: { ...process.env, ...shared, ...b.env },
+  }),
+);
 
-function stopServer() {
-  if (process.platform === "win32" && server.pid) {
-    spawn("taskkill", ["/pid", String(server.pid), "/t", "/f"], {
-      stdio: "ignore",
-    });
-  } else {
-    server.kill();
+function stopServers() {
+  for (const server of servers) {
+    if (process.platform === "win32" && server.pid) {
+      spawn("taskkill", ["/pid", String(server.pid), "/t", "/f"], {
+        stdio: "ignore",
+      });
+    } else {
+      server.kill();
+    }
   }
 }
 process.on("SIGINT", () => {
-  stopServer();
+  stopServers();
   setTimeout(() => process.exit(0), 300);
 });
 process.on("SIGTERM", () => {
-  stopServer();
+  stopServers();
   setTimeout(() => process.exit(0), 300);
 });
-for (let i = 0; i < 60 && !(await ping()); i++)
-  await new Promise((r) => setTimeout(r, 500));
+for (const b of down)
+  for (let i = 0; i < 60 && !(await ping(b.port)); i++)
+    await new Promise((r) => setTimeout(r, 500));
 openBrowser();
+const where = books
+  .map((b) => `${b.name}: http://localhost:${b.port}`)
+  .join("\n");
 console.log(
-  `\nFinance is running at ${URL}.\nClosed the window? Run \`npm run app\` again to reopen it.\nPress Ctrl-C here to stop the server.`,
+  `\nFinance is running.\n${where}\nClosed the window? Run \`npm run app\` again to reopen it.\nPress Ctrl-C here to stop the server${servers.length > 1 ? "s" : ""}.`,
 );

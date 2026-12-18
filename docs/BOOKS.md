@@ -1,0 +1,46 @@
+# Personal and business books
+
+The app can keep a second, fully separate **business book** next to your
+personal one. Each book is its own copy of the server with its own database,
+so business money can never show up in personal numbers (or the other way
+round). A **Personal / Business** toggle at the top of the sidebar jumps
+between them.
+
+| | Personal | Business |
+|---|---|---|
+| Address | `http://localhost:3000` | `http://localhost:3001` |
+| Database | `data/finance.db` | `data/business.db` |
+| Sidebar | everything | hides Weekly review, Budget, Goals and Debt |
+
+Both books sync through the **same SimpleFIN connection**. Each book only
+imports the accounts mapped in it, so map business accounts in the business
+book and leave them unmapped in the personal one. SimpleFIN allows about 24
+requests a day per connection, so the two books share one request counter
+(`data/simplefin-requests.json`) and together stay under the app's cap of 20.
+
+## Set it up
+
+1. Stop the app (Ctrl-C in its window).
+2. Run `npm run book:business`. It creates `data/business.db` and copies the
+   personal book's SimpleFIN connection into it. Running it again is safe.
+3. Run `npm run app`. It now starts both books and opens Personal.
+4. Click **Business** in the sidebar, open **Settings**, sync, and map the
+   business accounts there. Leave them unmapped in Personal.
+
+Delete or rename `data/business.db` and `npm run app` goes back to one book.
+
+## Settings
+
+The launcher sets these for you. Set them yourself only to run the servers by
+hand (`npm run start -- -p 3001`).
+
+| Variable | Meaning |
+|---|---|
+| `FINANCE_BOOK` | `business` for the business book; anything else is personal |
+| `FINANCE_DB` | the book's database file |
+| `FINANCE_OTHER_BOOK_PORT` | port of the other book on the same host; shows the switcher |
+| `FINANCE_OTHER_BOOK_URL` | full address of the other book (e.g. a tunnel hostname); wins over the port |
+| `FINANCE_SIMPLEFIN_COUNTER` | shared request-count file for books on one SimpleFIN connection |
+| `FINANCE_BUSINESS_DB` | where `book:business` and the launcher look for the business book |
+
+Settings → Backup downloads the book you are in. `npm run backup` backs up the personal book; for the business one, run it with `FINANCE_DB=data/business.db`.
