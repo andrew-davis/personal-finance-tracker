@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils";
 const TABS = [
   { href: "/reports", label: "Profit & Loss" },
   { href: "/reports/monthly", label: "By month" },
+  { href: "/reports/cash-flow", label: "Cash flow" },
+  { href: "/reports/balance", label: "Balances" },
 ] as const;
 
 /** Tabs across the report pages, plus the page's own controls on the right. */

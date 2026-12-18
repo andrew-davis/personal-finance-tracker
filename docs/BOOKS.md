@@ -80,6 +80,16 @@ The business book has a **Reports** page in the sidebar (`/reports`):
   transactions stay in the totals under their own heading, with a link to
   Review.
 - **By month**: the year's P&L with one column per month.
+- **Cash flow**: starting cash, money in and out, and ending cash in
+  checking and savings, split into operating (customers, expenses, card
+  payments, sales tax), investing (equipment) and financing (owner money,
+  estimated taxes, loans, transfers out of the book). Moves between the
+  book's own cash accounts cancel out.
+- **Balances**: a simple balance sheet on a date. Account balances are walked
+  from the last balance the bank reported, sales tax owed is collected minus
+  paid, and owner's equity (assets minus liabilities) is explained by owner
+  money, profit to date and an opening balance from before the book's
+  history.
 
 Reports are cash basis: income counts when money reaches the bank, not when
 an invoice is sent, so they can differ from an accrual report in Wave by

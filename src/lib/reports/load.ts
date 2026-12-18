@@ -48,3 +48,8 @@ export function loadMonthlyPnl(db: Db, year: number): MonthlyPnl {
   const lines = loadLines(db, { from: `${year}-01-01`, to: `${year}-12-31` });
   return buildMonthlyPnl(sortByCategory(db, lines), months);
 }
+
+/** Net profit from the first transaction through `date`, for owner's equity. */
+export function profitToDate(db: Db, date: string): number {
+  return buildPnl(loadLines(db, { to: date })).netCents;
+}
