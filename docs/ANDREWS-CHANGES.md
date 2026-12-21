@@ -20,6 +20,12 @@ the app writes can corrupt them. Keep the whole clone on the local disk. Make
 copies of backups elsewhere if you want them in Drive. `data/` is gitignored,
 so a pull never touches your data.
 
+## Local only
+
+`npm run app` listens on this computer only (`127.0.0.1`), so other devices on
+the network cannot open the app, which has no login. To allow the home network
+again, set `FINANCE_HOST=0.0.0.0` before starting it.
+
 ## Two books
 
 A second, fully separate **business book** runs next to the personal one:

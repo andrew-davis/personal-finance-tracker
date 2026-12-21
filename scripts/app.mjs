@@ -6,6 +6,12 @@ import path from "node:path";
 const PORT = 3000;
 const URL = `http://localhost:${PORT}`;
 
+// Listen on this computer only, so nobody else on the network can open the
+// app (it has no login). The Cloudflare Tunnel in docs/HOUSEHOLD.md still
+// works because cloudflared runs on this machine. Set FINANCE_HOST=0.0.0.0 to
+// answer on the home network again.
+const HOST = process.env.FINANCE_HOST || "127.0.0.1";
+
 // A second book (see docs/BOOKS.md) runs as its own server on the next port,
 // with its own database. It starts only once `npm run book:business` has
 // created data/business.db, so a single-book install behaves as before.
@@ -61,7 +67,7 @@ function run(args) {
 const ping = (port = PORT) =>
   new Promise((res) =>
     http
-      .get(`http://localhost:${port}`, (r) =>
+      .get(`http://127.0.0.1:${port}`, (r) =>
         res(r.statusCode === 200 || r.statusCode === 307),
       )
       .on("error", () => res(false)),
@@ -141,7 +147,7 @@ if (down.length === 0) {
 
 if (needsBuild()) await run(["run", "build"]);
 const servers = down.map((b) =>
-  spawn(npm, ["run", "start", "--", "-p", String(b.port)], {
+  spawn(npm, ["run", "start", "--", "-H", HOST, "-p", String(b.port)], {
     stdio: "inherit",
     shell: process.platform === "win32",
     env: { ...process.env, ...shared, ...b.env },

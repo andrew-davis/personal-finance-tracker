@@ -24,8 +24,11 @@ The desktop is the server. Nothing changes about how you start it:
 npm run app
 ```
 
-`next start` binds `0.0.0.0`, so the app answers on `http://localhost:3000` and
-on `http://<desktop-name>:3000` from the home network. **Closing the launcher
+The launcher binds `127.0.0.1`, so the app answers only on
+`http://localhost:3000` on the desktop itself. The tunnel still reaches it
+because `cloudflared` runs on the same machine. To also answer on
+`http://<desktop-name>:3000` from the home network, start it with
+`FINANCE_HOST=0.0.0.0` (see section 8). **Closing the launcher
 terminal stops the server** — leave the window open (minimised is fine).
 
 So the tunnel is never talking to a sleeping machine, set Windows to keep the
@@ -256,10 +259,12 @@ leftover `data\finance.db-wal` / `-shm`, start the app.
 
 ## 8. LAN and localhost
 
-The launcher's own window and anything on the home Wi-Fi can reach
-`http://<desktop-name>:3000` directly, with **no Cloudflare and no login**.
-That is the accepted exposure of this design: whoever is on your Wi-Fi can open
-the tracker.
+By default the launcher listens on `127.0.0.1` only, so nothing else on the
+home Wi-Fi can open the tracker. If you want LAN access without the tunnel,
+set `FINANCE_HOST=0.0.0.0` before `npm run app` (PowerShell:
+`$env:FINANCE_HOST="0.0.0.0"; npm run app`). Then anything on the home Wi-Fi
+can reach `http://<desktop-name>:3000` directly, with **no Cloudflare and no
+login**: whoever is on your Wi-Fi can open the tracker.
 
 You do not need a firewall rule for the tunnel (it is outbound only). You need
 one only if you *want* LAN access without the tunnel and Windows is blocking
