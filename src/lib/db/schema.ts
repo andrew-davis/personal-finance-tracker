@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   index,
   integer,
+  real,
   sqliteTable,
   text,
   uniqueIndex,
@@ -281,4 +282,49 @@ export const weeklyReviews = sqliteTable("weekly_reviews", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   completedAt: text("completed_at").notNull().default(now),
   weekStart: text("week_start").notNull(),
+});
+
+/**
+ * Investment positions as SimpleFIN last reported them, per SimpleFIN
+ * account (mapped or not). Each sync that carries an account's `holdings`
+ * replaces that account's rows, so this is always the latest snapshot.
+ */
+export const holdings = sqliteTable(
+  "holdings",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    sfinAccountId: integer("sfin_account_id")
+      .notNull()
+      .references(() => simplefinAccounts.id, { onDelete: "cascade" }),
+    externalId: text("external_id"),
+    symbol: text("symbol"),
+    description: text("description").notNull(),
+    shares: real("shares"),
+    marketValueCents: integer("market_value_cents").notNull(),
+    /**
+     * What was paid: SimpleFIN's cost basis when it gives one, else shares ×
+     * average purchase price; null when neither is known (most 401(k)s).
+     */
+    costBasisCents: integer("cost_basis_cents"),
+    currency: text("currency").notNull().default("USD"),
+    /** The account's balance date when these were reported, `YYYY-MM-DD`. */
+    asOf: text("as_of"),
+  },
+  (t) => [index("holdings_account_idx").on(t.sfinAccountId)],
+);
+
+/** The asset class you chose for a symbol (or, without one, a description). */
+export const holdingClasses = sqliteTable("holding_classes", {
+  key: text("key").primaryKey(),
+  assetClass: text("asset_class", {
+    enum: [
+      "us_stock",
+      "intl_stock",
+      "bond",
+      "cash",
+      "crypto",
+      "mixed",
+      "other",
+    ],
+  }).notNull(),
 });

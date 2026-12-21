@@ -2,6 +2,7 @@
 import {
   CalendarCheck,
   CalendarClock,
+  ChartCandlestick,
   CircleDollarSign,
   CreditCard,
   FileText,
@@ -41,6 +42,7 @@ const items = [
   { href: "/budget", label: "Budget", icon: Wallet, gated: true },
   { href: "/goals", label: "Goals", icon: Target, gated: true },
   { href: "/networth", label: "Net worth", icon: TrendingUp },
+  { href: "/investments", label: "Investments", icon: ChartCandlestick },
   { href: "/debt", label: "Debt", icon: CreditCard },
   { href: "/forecast", label: "Forecast", icon: LineChart },
   { href: "/transactions", label: "Transactions", icon: Receipt },

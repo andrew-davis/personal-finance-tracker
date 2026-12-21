@@ -14,7 +14,13 @@ export const BOOK_LABEL: Record<Book, string> = {
 };
 
 /** Pages that only make sense for household money; hidden in a business book. */
-export const PERSONAL_ONLY_PATHS = ["/weekly", "/budget", "/goals", "/debt"];
+export const PERSONAL_ONLY_PATHS = [
+  "/weekly",
+  "/budget",
+  "/goals",
+  "/debt",
+  "/investments",
+];
 
 export function currentBook(env: Env = process.env): Book {
   return env.FINANCE_BOOK?.trim().toLowerCase() === "business"

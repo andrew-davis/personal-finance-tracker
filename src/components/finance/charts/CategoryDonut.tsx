@@ -11,6 +11,7 @@ export function CategoryDonut({
   activeName = null,
   onSelect,
   onHover,
+  centerLabel = "Spent",
 }: {
   slices: Slice[];
   totalCents: number;
@@ -20,6 +21,8 @@ export function CategoryDonut({
   onSelect?: (name: string) => void;
   /** Called with the hovered slice name, or null when the pointer leaves. */
   onHover?: (name: string | null) => void;
+  /** The word above the total in the hole. */
+  centerLabel?: string;
 }) {
   const reduce = useReducedMotion();
   const data = slices.filter((s) => s.value > 0);
@@ -86,7 +89,7 @@ export function CategoryDonut({
         </PieChart>
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-caption text-ink-2">Spent</span>
+        <span className="text-caption text-ink-2">{centerLabel}</span>
         <span className="tnum text-headline font-semibold">
           {formatCents(totalCents, { sign: "never" })}
         </span>
