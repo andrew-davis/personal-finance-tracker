@@ -15,6 +15,7 @@ import type { Db } from "@/lib/db/client";
 import { accounts, imports, transactions } from "@/lib/db/schema";
 import { postProcessImport } from "@/lib/import/commit";
 import { dedupeHash, normalizeForHash, similarity } from "@/lib/import/dedupe";
+import { replaceHoldings } from "@/lib/investments/store";
 import { recordSnapshots } from "@/lib/networth/store";
 import { LIABILITY_TYPES } from "@/lib/networth/types";
 import { loadAliases, resolveMerchant } from "@/lib/normalize/aliases";
@@ -459,6 +460,22 @@ export function syncPayload(
 
   upsertLinkedAccounts(db, payload.accounts);
   const linked = new Map(listLinkedAccounts(db).map((l) => [l.sfinId, l]));
+
+  // Positions are kept for every enabled account, mapped or not, so the
+  // Investments page can show accounts the books do not track. An empty list
+  // in a payload that reports errors is more likely a failed connection than
+  // a sold-out account, so it does not wipe what was there.
+  const hasErrors = (payload.errors ?? []).length > 0;
+  for (const account of payload.accounts) {
+    const link = linked.get(account.id);
+    if (!link?.enabled) continue;
+    if (hasErrors && !account.holdings?.length) continue;
+    try {
+      replaceHoldings(db, link.id, account);
+    } catch (e) {
+      warnings.push(`${account.name}: holdings not saved — ${plainReason(e)}`);
+    }
+  }
 
   for (const account of payload.accounts) {
     const link = linked.get(account.id);

@@ -14,6 +14,24 @@ export type SfinTransaction = {
   transacted_at?: number | null;
 };
 
+/**
+ * A position in an investment account. Not in the published protocol, but
+ * SimpleFIN Bridge sends it on every account (empty unless the institution
+ * reports positions, and always empty on a balances-only request). Numbers
+ * arrive as strings.
+ */
+export type SfinHolding = {
+  id?: string | null;
+  created?: number | null;
+  currency?: string | null;
+  cost_basis?: string | null;
+  description?: string | null;
+  market_value?: string | null;
+  purchase_price?: string | null;
+  shares?: string | null;
+  symbol?: string | null;
+};
+
 export type SfinAccount = {
   id: string;
   org?: { domain?: string | null; name?: string | null } | null;
@@ -24,6 +42,7 @@ export type SfinAccount = {
   /** Unix seconds. */
   "balance-date": number;
   transactions?: SfinTransaction[] | null;
+  holdings?: SfinHolding[] | null;
 };
 
 export type SfinPayload = {

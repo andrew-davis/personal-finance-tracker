@@ -86,6 +86,22 @@ in `data/backups/` (last 20 kept) and can be undone from the toast.
   click to zoom into categories and list transactions) and **Spending by
   category** stacked bars for 12 months.
 
+## Investments
+
+The **Investments** page (personal book) shows what each investment account
+holds: shares, price, value, cost, gain, and an allocation donut by asset
+class. Positions come with every SimpleFIN sync (SimpleFIN sends them on
+full requests, not balances-only ones) and are kept for every enabled
+SimpleFIN account, mapped into the book or not.
+
+- Gain uses SimpleFIN's cost basis when it has one, else shares × the average
+  purchase price. Fidelity sends a purchase price for brokerage, IRA, Roth and
+  529 accounts; workplace plans usually send neither, so they show value only.
+- Common funds have a built-in asset class. Pick one for any "Unclassified"
+  holding in its account's table; the choice is remembered for that symbol.
+- A sync whose feed reports an error does not wipe positions it got empty.
+- Values are as of the last sync; there are no live prices.
+
 ## Rules
 
 The **Rules** page (sidebar) lists every category rule. Rules are also still
