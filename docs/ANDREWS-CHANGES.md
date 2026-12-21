@@ -96,6 +96,25 @@ archives the default categories, so "Transfer" is not in its category lists.
 - A transfer that was really an owner contribution or draw should be changed
   to the matching Owner & Balance Sheet category.
 
+## Starting from a desktop shortcut
+
+`Finance.bat` in the repo root runs `npm run app` from the right folder, so no
+terminal is needed.
+
+1. In File Explorer, right-click `Finance.bat`, choose **Show more options**
+   (Windows 11) then **Send to > Desktop (create shortcut)**. On Windows Server
+   without that menu, right-click the desktop, **New > Shortcut**, and browse
+   to `Finance.bat`.
+2. Rename the shortcut to "Finance". Optionally right-click it, **Properties >
+   Change Icon**, to pick an icon.
+3. Double-click it. A console window opens and stays open while the app runs,
+   then the app window appears. If the servers are already up it just reopens
+   the window.
+4. To stop the app, close the console window with its **X**. Closing the app
+   window alone leaves the servers running.
+
+After a pull, close the console, run `npm run build`, then use the shortcut.
+
 ## Updating after a pull
 
 1. Stop the app: close its window and press Ctrl-C in the terminal running it.
