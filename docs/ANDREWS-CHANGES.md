@@ -152,12 +152,19 @@ After a pull, close the console, run `npm run build`, then use the shortcut.
 
 ## Restoring from a backup
 
-There is no restore button. Stop the app, then replace the book's database
-file with the backup copy:
+Settings → Data → **Restore** lists this book's backups (date, transaction
+count, newest transaction) and restores one after a confirm. You can also
+pick a backup file you downloaded earlier. Before restoring, the app saves
+what is there now as a new backup, so a restore can be undone the same way.
+A personal backup cannot be restored into the business book, or the other
+way round.
 
-- Personal: `data/finance.db`
-- Business: `data/business.db`
+Backups are named after their book: `data/backups/finance-…` for personal and
+`data/backups/business-…` for business, and each book keeps its own last 20.
+Business backups made before this change are named `finance-…` too; the
+personal list leaves them out because their contents show they are business.
 
-Backups live in `data/backups/` (personal) or are the file downloaded from
-Settings → Backup. For a bad Wave import, copy `<db>.before-wave-import` over
-the database. Start the app afterwards.
+By hand, if the app will not start: stop it, then replace `data/finance.db`
+or `data/business.db` with the backup copy and delete any `-wal`/`-shm` file
+next to it. For a bad Wave import, copy `<db>.before-wave-import` over the
+database.

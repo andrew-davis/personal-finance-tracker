@@ -40,3 +40,16 @@ export function getDb(): Db {
   }
   return g.__financeDb;
 }
+
+/**
+ * Closes the app's shared connection, so the database file can be replaced
+ * (restore from backup). The next `getDb()` opens it again.
+ */
+export function closeDb(): void {
+  const db = g.__financeDb as unknown as
+    | { $client?: { close(): void } }
+    | undefined;
+  db?.$client?.close();
+  g.__financeDb = undefined;
+  g.__financeDbPath = undefined;
+}
