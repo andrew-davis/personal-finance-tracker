@@ -86,6 +86,24 @@ in `data/backups/` (last 20 kept) and can be undone from the toast.
   click to zoom into categories and list transactions) and **Spending by
   category** stacked bars for 12 months.
 
+## Rules
+
+The **Rules** page (sidebar) lists every category rule. Rules are also still
+created for you when you pick a category in Review.
+
+- **New rule / Edit:** text to look for (merchant name or the bank's raw
+  text, plain words or a regular expression), category, money in or out, and
+  optional account, amount range and priority. Lower priority runs first; the
+  first matching rule wins. Built-in rules can be turned off, not edited.
+- **Test** shows the transactions a rule would match and how many would
+  change. **Apply** (or **Save and apply now**) categorizes the existing
+  matches. Rows you categorized by hand are skipped unless you tick the box.
+- **Make a rule…** on a transaction (Transactions page, expand the row) opens
+  the form pre-filled from it.
+- **Merchant cleanup** turns messy bank text into one merchant name (for
+  example a mortgage servicer's "~ Future Amount ~" text). Saving one renames
+  matching transactions and then runs the rules over uncategorized ones.
+
 ## Transfers
 
 A transfer is a flag on a transaction, not a category, and the business book

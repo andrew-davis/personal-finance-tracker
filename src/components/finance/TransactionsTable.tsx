@@ -1,6 +1,7 @@
 "use client";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowLeftRight, ChevronDown, ChevronRight, Copy } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -15,7 +16,7 @@ import {
 import { AmountText } from "@/components/finance/AmountText";
 import { CategoryChip } from "@/components/finance/CategoryChip";
 import { MarkAsBillForm } from "@/components/finance/MarkAsBillForm";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 type Cat = {
   id: number;
@@ -366,6 +367,18 @@ export function TransactionsTable({
                       >
                         Mark as bill…
                       </Button>
+                    )}
+                    {!r.isTransfer && (
+                      <Link
+                        href={`/rules?txn=${r.id}`}
+                        className={buttonVariants({
+                          variant: "ghost",
+                          size: "sm",
+                          className: "text-ink-2",
+                        })}
+                      >
+                        Make a rule…
+                      </Link>
                     )}
                   </span>
                 </div>
