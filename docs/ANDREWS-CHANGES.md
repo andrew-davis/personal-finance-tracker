@@ -86,6 +86,24 @@ in `data/backups/` (last 20 kept) and can be undone from the toast.
   click to zoom into categories and list transactions) and **Spending by
   category** stacked bars for 12 months.
 
+## Rules
+
+The **Rules** page (sidebar) lists every category rule. Rules are also still
+created for you when you pick a category in Review.
+
+- **New rule / Edit:** text to look for (merchant name or the bank's raw
+  text, plain words or a regular expression), category, money in or out, and
+  optional account, amount range and priority. Lower priority runs first; the
+  first matching rule wins. Built-in rules can be turned off, not edited.
+- **Test** shows the transactions a rule would match and how many would
+  change. **Apply** (or **Save and apply now**) categorizes the existing
+  matches. Rows you categorized by hand are skipped unless you tick the box.
+- **Make a rule…** on a transaction (Transactions page, expand the row) opens
+  the form pre-filled from it.
+- **Merchant cleanup** turns messy bank text into one merchant name (for
+  example a mortgage servicer's "~ Future Amount ~" text). Saving one renames
+  matching transactions and then runs the rules over uncategorized ones.
+
 ## Transfers
 
 A transfer is a flag on a transaction, not a category, and the business book
@@ -134,12 +152,19 @@ After a pull, close the console, run `npm run build`, then use the shortcut.
 
 ## Restoring from a backup
 
-There is no restore button. Stop the app, then replace the book's database
-file with the backup copy:
+Settings → Data → **Restore** lists this book's backups (date, transaction
+count, newest transaction) and restores one after a confirm. You can also
+pick a backup file you downloaded earlier. Before restoring, the app saves
+what is there now as a new backup, so a restore can be undone the same way.
+A personal backup cannot be restored into the business book, or the other
+way round.
 
-- Personal: `data/finance.db`
-- Business: `data/business.db`
+Backups are named after their book: `data/backups/finance-…` for personal and
+`data/backups/business-…` for business, and each book keeps its own last 20.
+Business backups made before this change are named `finance-…` too; the
+personal list leaves them out because their contents show they are business.
 
-Backups live in `data/backups/` (personal) or are the file downloaded from
-Settings → Backup. For a bad Wave import, copy `<db>.before-wave-import` over
-the database. Start the app afterwards.
+By hand, if the app will not start: stop it, then replace `data/finance.db`
+or `data/business.db` with the backup copy and delete any `-wal`/`-shm` file
+next to it. For a bad Wave import, copy `<db>.before-wave-import` over the
+database.

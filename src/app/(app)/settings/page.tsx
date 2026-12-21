@@ -6,9 +6,13 @@ import { PaydayForm } from "@/components/finance/budget/PaydayForm";
 import { CategoryManager } from "@/components/finance/CategoryManager";
 import { HouseholdCard } from "@/components/finance/household/HouseholdCard";
 import { RerunButton } from "@/components/finance/RerunButton";
+import { RestoreBackups } from "@/components/finance/RestoreBackups";
 import { ConnectionsCard } from "@/components/finance/simplefin/ConnectionsCard";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { currentBook } from "@/lib/book";
+import { listBackups } from "@/lib/db/backup";
+import { dbPath } from "@/lib/db/client";
 import { relativeSince } from "@/lib/simplefin/relative";
 
 export const dynamic = "force-dynamic";
@@ -74,8 +78,6 @@ export default async function SettingsPage() {
           <hr className="my-4 border-border" />
           <p className="mb-4 text-caption text-ink-2">
             Copies the database with everything in it. Keep it somewhere safe.
-            Restore by replacing <code>data/finance.db</code> while the app is
-            closed.
           </p>
           <a
             href="/api/export/backup"
@@ -84,6 +86,14 @@ export default async function SettingsPage() {
           >
             Download a backup
           </a>
+          <hr className="my-4 border-border" />
+          <RestoreBackups
+            backups={listBackups(dbPath()).filter(
+              // Business backups made before they had their own name are
+              // also called finance-…; keep them out of the personal list.
+              (b) => !b.info || b.info.book === currentBook(),
+            )}
+          />
         </Card>
         <div>
           <h2 className="mb-4 text-headline font-semibold">Categories</h2>
