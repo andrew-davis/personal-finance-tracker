@@ -68,6 +68,7 @@ reporting layer. See [BOOKS.md](BOOKS.md) for what each report shows.
 | `npm run book:business` | Creates the business book |
 | `npm run import:wave -- "<Wave Account Transactions CSV>"` | Loads Wave history into the business book |
 | `npm run import:wave -- "<file>" --dry-run` | Shows what it would do and changes nothing |
+| `npm run import:history -- "<folder of bank CSVs>" --from 2025-07-01` | Adds older history to the personal book |
 | `npm run backup` | Snapshots the personal book into `data/backups/` |
 
 Before importing, stop the app. `import:wave` copies the book to
@@ -75,6 +76,24 @@ Before importing, stop the app. `import:wave` copies the book to
 matches accounts by the last four digits (or `--account "Name=<id>"`). Run the
 `--dry-run` first. Statement imports in the app also make an automatic backup
 in `data/backups/` (last 20 kept) and can be undone from the toast.
+
+### Older history from bank CSVs
+
+SimpleFIN only reaches back about 90 days. `import:history` adds what came
+before from Chase card, Ally and Target card exports. Stop the app, run it with
+`--dry-run` to see what it would do, then run it without.
+
+- Use this instead of the Import page for files that overlap SimpleFIN's dates.
+  The Import page dates card rows by purchase and SimpleFIN dates them by
+  posting, so most of the overlap would be added twice.
+- It imports rows from `--from` up to each account's first SimpleFIN
+  transaction. Pick the first month for which you have every account.
+- Files are matched to accounts by comparing their recent rows with SimpleFIN's,
+  or by the last four digits in the file name when a file ends before SimpleFIN
+  starts. Files that match nothing in the book (business accounts, for example)
+  are skipped. Use `--account "file.csv=<id>"` to say which account it is.
+- It backs up to `data/backups/` first. Running it twice adds nothing, and
+  running it later with an earlier `--from` adds only the extra rows.
 
 ## Charts
 
